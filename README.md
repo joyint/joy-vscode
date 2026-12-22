@@ -74,11 +74,11 @@ Pick a capable Copilot model (for example a full GPT-5 or a Claude model). Small
 - [Joy documentation](https://joyint.com/joy/docs/) - the CLI this extension drives, on joyint.com
 - [Vision](VISION.md) - what's in and out of scope
 - [Architecture](ARCHITECTURE.md) - how the extension talks to the joy CLI
-- [Contributing](CONTRIBUTING.md) - coding conventions, development setup, commit messages
+- [Contributing](CONTRIBUTING.md) - workflow, development setup, testing, release
 
 ## Status
 
-Published to the VS Code Marketplace. Each `vX.Y.Z` tag (pushed by `just publish` / `joy release publish`) drives a GitHub release plus the Marketplace upload from CI. Tracked under [JVSC-0001-D4](https://github.com/joyint/joy-vscode) and the milestones beneath it.
+Published to the VS Code Marketplace; how a release is made: [Contributing](CONTRIBUTING.md#releasing).
 
 ## License
 
