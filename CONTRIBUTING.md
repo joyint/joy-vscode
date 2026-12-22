@@ -33,7 +33,7 @@ Conventional commits: `type(scope): description [JVSC-XXXX-YY]`.
 
 Types: `feat`, `fix`, `refactor`, `test`, `docs`, `style`, `chore`, `ci`.
 
-A commit names its Joy item in brackets at the end. A commit without an item ends in `[no-item]`.
+A commit names its Joy item in brackets at the end. A commit without an item ends in `[no-item]`. Do not use AI tool brand names in commits, code, or documentation outside the `Co-Authored-By:` trailer.
 
 ## Testing
 
