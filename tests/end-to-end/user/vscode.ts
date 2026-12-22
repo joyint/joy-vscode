@@ -5,7 +5,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileS
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const EXTENSION = resolve(__dirname, '..');
+const EXTENSION = resolve(__dirname, '../../..');
 
 /** The joy the specs run: JOY_BIN, else the joy on PATH. */
 export const JOY = process.env.JOY_BIN ?? 'joy';
@@ -19,7 +19,7 @@ export class Project {
   readonly wrapper: string;
 
   constructor() {
-    const root = mkdtempSync(join(tmpdir(), 'joy-vscode-e2e-'));
+    const root = mkdtempSync(join(tmpdir(), 'joy-vscode-end-to-end-'));
     this.dir = join(root, 'project');
     mkdirSync(this.dir);
     this.callLog = join(root, 'calls.log');

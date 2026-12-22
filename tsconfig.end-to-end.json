@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "mocha", "vscode"],
+    "outDir": "out-end-to-end",
+    "rootDir": "tests/end-to-end/extension-host",
+    "sourceMap": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false
+  },
+  "include": ["tests/end-to-end/extension-host/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

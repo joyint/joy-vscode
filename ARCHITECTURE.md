@@ -8,7 +8,7 @@
 | Node runtime          | `>=20`                                     | matches the bundled Node of the targeted VS Code |
 | Bundler               | `esbuild ^0.24`                            | fast CJS bundle for the extension entry     |
 | Linter                | `eslint ^9` (flat config)                  | `@typescript-eslint`, prettier-compatible   |
-| Test runner           | `mocha ^10` + `@vscode/test-cli ^0.0.10`   | unit + extension-host tests                 |
+| Test runner           | `mocha ^12` + `c8`, `@vscode/test-cli`, Playwright | unit and component tests, end-to-end tests |
 | VS Code Extension API | matches `engines.vscode` in `package.json` | target platform                             |
 | `@vscode/vsce`        | `^3.9.2` (devDependency)                   | Microsoft Marketplace packaging and publish |
 | `ovsx`                | invoked via `npx` in CI (optional)         | Open VSX Registry publish                   |
@@ -17,7 +17,8 @@
 
 - `src/` — TypeScript sources. `extension.ts` is the activation entry; `joyClient.ts` wraps the `joy` CLI.
 - `src/test/unit/` — unit tests, run via `mocha` against compiled output in `out-test/`.
-- `src/test/integration/` — extension-host tests, run via `@vscode/test-cli`.
+- `src/test/component/` — component tests, same runner.
+- `tests/end-to-end/` — end-to-end tests in a real VS Code (`@vscode/test-cli`, Playwright).
 - `dist/` — bundled extension output (esbuild), git-ignored.
 - `.vscode/` — workspace-local launch and task configuration.
 - `docs/` — vision and architecture docs (this directory).

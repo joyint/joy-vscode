@@ -204,7 +204,7 @@ test('a new item through Joy: New Item keeps the selection where it was', async 
     await page.click('.quick-input-list .monaco-list-row[aria-label="task"]');
     const title = page.locator('.quick-input-widget:visible .quick-input-box input');
     await expect(page.locator('.quick-input-widget:visible .quick-input-message')).toContainText('Title for the new task');
-    await title.fill('Added during the e2e run');
+    await title.fill('Added during the end-to-end run');
     await title.press('Enter');
     await expect.poll(() => project.calls().some((c) => c.startsWith('done add task'))).toBe(true);
   });
