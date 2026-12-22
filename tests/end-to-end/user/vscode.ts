@@ -25,15 +25,21 @@ export class Project {
     this.callLog = join(root, 'calls.log');
     this.failFlag = join(root, 'fail-next-ls');
     // The plugin runs joy through this wrapper: it logs every call and its
-    // return, and fails the next `ls` once when asked to.
+    // return, and fails the next list of items (`ls --all`) once when asked
+    // to. The backlog asks for the items and the milestones (`milestone ls`)
+    // at the same moment: a failure for whichever `ls` came first hit the
+    // milestones alone at times, which the backlog shows as none and not as
+    // a failed load, and both at other times, when two calls saw the flag
+    // before either took it away.
     this.wrapper = join(root, 'joy');
     writeFileSync(
       this.wrapper,
       [
         '#!/usr/bin/env bash',
         `echo "$*" >> '${this.callLog}'`,
-        `if [[ " $* " == *" ls "* && -e '${this.failFlag}' ]]; then`,
-        `  rm -f '${this.failFlag}'; echo "Error: joy ls failed for the test" >&2; exit 1`,
+        `if [[ " $* " == *" ls --all "* && -e '${this.failFlag}' ]]; then`,
+        `  rm -f '${this.failFlag}'; echo "Error: joy ls failed for the test" >&2`,
+        `  echo "done $*" >> '${this.callLog}'; exit 1`,
         'fi',
         `'${JOY}' "$@"`,
         'code=$?',
