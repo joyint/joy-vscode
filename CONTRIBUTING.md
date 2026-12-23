@@ -49,15 +49,7 @@ for tests. A demo is not a test and a test is not a demo.
 
 **Workflow.** Three depths, each for its moment. While you iterate, run
 `just check`: it is fast, needs no infrastructure and is the gate before every
-push. The umbrella's CI runs it on every pull request. The complete end-to-end
-chain (`just test-end-to-end`, run under `xvfb-run` without a display) must be
-green before anything is handed on for validation by people (integration), so
-validation never finds what an end-to-end test would have shown; the umbrella's
-nightly run does it every night and answers whether a release would be possible
-right now. The extension is released on its own (see Releasing) from a
-validated state; the model for the other repositories is in the umbrella's
-`CONTRIBUTING.md` (section "Development workflow"). A hotfix, a precise
-fix into a validated, tested state, may be released after `just check` alone.
+push. The development workflow below says when the rest must be green.
 
 **In this repository** `just check` runs the typecheck, ESLint and `just test`;
 it has no skip and no `--force`. Unit tests are
@@ -75,8 +67,24 @@ so the unit compile never contains them:
 | `user/` | Playwright driving a real VS Code against projects the real `joy` builds (`JOY_BIN`, default the `joy` on PATH), a display |
 
 Without a display run `just test-end-to-end` under `xvfb-run`. This repository
-has no CI workflow of its own for pull requests: the umbrella's CI runs its
-`just check` and, in the nightly run, its `just test-end-to-end`.
+has no CI workflow for pull requests.
+
+## Development workflow
+
+### Branching model
+
+`main` is always the newest state; every change arrives in it by pull request. This repository has no `integration` branch: a fix for something found during validation branches off `main` and goes by pull request into `main`.
+
+### Release process
+
+Each test depth has its moment:
+
+- **While you work.** `just check` (typecheck, ESLint, unit and component tests) is the gate before every push.
+- **Pull request.** This repository has no CI workflow for pull requests, so `just check` on your machine is the check.
+- **Before validation.** The complete end-to-end chain (`just test-end-to-end`, run under `xvfb-run` without a display) must be green before anything is handed on for validation by people, so validation never finds what an end-to-end test would have shown. Validation happens on the maintainers' integration environment, together with the other Joyint products.
+- **Nightly.** The maintainers' nightly run executes the end-to-end tests on `main` every night and answers whether a release would be possible right now.
+- **Release.** Only from a validated state. The extension is released on its own; see "Releasing" below.
+- **Hotfix (exception).** A precise fix into a validated, tested state may be released after `just check` alone.
 
 ## Releasing
 
