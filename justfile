@@ -17,7 +17,9 @@ auto-commit:
     set -euo pipefail
     staged=false
     for f in .joy/items .joy/logs .joy/releases; do
-        if [ -e "$f" ] && ! git diff --quiet -- "$f" 2>/dev/null; then
+        # status, not diff: a file joy writes for the first time (the log
+        # of a new day) is untracked, and diff does not see it
+        if [ -n "$(git status --porcelain -- "$f" 2>/dev/null)" ]; then
             git add "$f"
             staged=true
         fi
