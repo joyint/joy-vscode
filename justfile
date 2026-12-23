@@ -77,10 +77,16 @@ test:
 
 # Run the end-to-end tests: the plugin in a real VS Code, in the extension
 # host and driven by Playwright, against projects joy builds for the run
-# (JOY_BIN picks the joy, default the one on PATH; on a machine without a
-# display run it under xvfb-run).
+# (JOY_BIN picks the joy, default the one on PATH). VS Code needs a display:
+# on a machine without one (a CI runner) the run gets one from xvfb-run.
 test-end-to-end:
-    npm run test:end-to-end
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+        exec npm run test:end-to-end
+    fi
+    command -v xvfb-run >/dev/null || { echo "no display and no xvfb-run: install xvfb, or run with a display" >&2; exit 1; }
+    exec xvfb-run -a npm run test:end-to-end
 
 # Package the VSIX into package/ (bundle runs via the vsce prepublish hook).
 package:
