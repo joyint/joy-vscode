@@ -47,10 +47,17 @@ for tests. A demo is not a test and a test is not a demo.
 | `just test` | unit and component tests, with the coverage statistics |
 | `just test-end-to-end [group]` | the end-to-end tests: all, or one group |
 
-**Workflow.** While you iterate, run `just check`: it is fast and needs no
-infrastructure; it is the gate before every push. Before a release or a rollout, run `just test-end-to-end`
-once. CI runs `just check` on every pull request and the end-to-end tests in
-the nightly run.
+**Workflow.** Three depths, each for its moment. While you iterate, run
+`just check`: it is fast, needs no infrastructure and is the gate before every
+push. The umbrella's CI runs it on every pull request. The complete end-to-end
+chain (`just test-end-to-end`, run under `xvfb-run` without a display) must be
+green before anything is handed on for validation by people (integration), so
+validation never finds what an end-to-end test would have shown; the umbrella's
+nightly run does it every night and answers whether a release would be possible
+right now. The extension is released on its own (see Releasing) from a
+validated state; the model for the other repositories is in the umbrella's
+`CONTRIBUTING.md` (section "From change to production"). A hotfix, a precise
+fix into a validated, tested state, may be released after `just check` alone.
 
 **In this repository** `just check` runs the typecheck, ESLint and `just test`;
 it has no skip and no `--force`. Unit tests are
