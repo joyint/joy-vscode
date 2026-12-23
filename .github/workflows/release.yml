@@ -46,7 +46,7 @@ jobs:
       - name: Sync package.json version
         run: npm version "${{ steps.version.outputs.version }}" --no-git-tag-version --allow-same-version
 
-      - name: Lint, typecheck, unit tests
+      - name: Lint, typecheck, unit and component tests
         run: npm run check
 
       - name: Bundle extension

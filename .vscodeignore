@@ -9,6 +9,8 @@ package/**
 docs/**
 src/**
 out-test/**
+out-end-to-end/**
+coverage/**
 test/**
 node_modules/**
 tsconfig*.json
@@ -26,6 +28,6 @@ CONTRIBUTING.md
 **/*.map
 **/*.ts
 !dist/extension.js
-e2e/**
+tests/**
 playwright.config.mjs
 test-results/**

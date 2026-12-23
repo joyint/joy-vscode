@@ -125,6 +125,8 @@ dist
 
 # Test build output
 out-test/
+out-end-to-end/
+coverage/
 
 # Packaged extension artifacts
 *.vsix
@@ -192,5 +194,5 @@ AGENTS.md
 ### joy:end
 .DS_Store
 
-# Playwright output of the e2e specs
+# Playwright output of the end-to-end tests
 test-results/

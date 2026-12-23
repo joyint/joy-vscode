@@ -47,6 +47,25 @@ async function expectPlaceKept(place: BacklogState): Promise<void> {
   expect(now.message).toBeUndefined();
 }
 
+/**
+ * The place after the view was opened again through the activity bar. That
+ * gives the view the focus, and VS Code's tree view then centres the selected
+ * row (its `focus` reveals the selection at one half). scrollAndSelect picks
+ * the row under the middle, so the list moves as a whole by less than a row;
+ * by how much depends on the height of the window alone. The row that was at
+ * the top can therefore sit just below the top edge, with the row before it
+ * showing above.
+ */
+async function expectPlaceWithinARow(place: BacklogState): Promise<void> {
+  const now = await backlogState(page);
+  expect(now.selectedId).toBe(place.selectedId);
+  const moved = now.selectedAt! - place.selectedAt!;
+  expect(Math.abs(moved)).toBeLessThan(ROW);
+  // scrollAndSelect left the top row exactly at the top edge
+  expect(await rowOffset(page, place.topId!)).toBe(moved);
+  expect(now.message).toBeUndefined();
+}
+
 /** The item detail of the selected item. */
 async function detailOf(itemId: string): Promise<Frame> {
   const frame = await webviewFrame(page, '.item-head .item-id');
@@ -62,11 +81,7 @@ test('switching to the explorer and back keeps the place, without asking joy', a
   await page.waitForSelector(`${BACKLOG} .monaco-list`, { state: 'hidden' });
   await showBacklog(page);
   expect(project.calls().length).toBe(calls);
-  // VS Code itself puts the view back to within a row of where it was
-  const back = await backlogState(page);
-  expect(back.topId).toBe(place.topId);
-  expect(back.selectedId).toBe(place.selectedId);
-  expect(Math.abs(back.selectedAt! - place.selectedAt!)).toBeLessThan(ROW);
+  await expectPlaceWithinARow(place);
 });
 
 test('a reload while the backlog is hidden keeps the place', async () => {
@@ -75,10 +90,7 @@ test('a reload while the backlog is hidden keeps the place', async () => {
   await page.waitForSelector(`${BACKLOG} .monaco-list`, { state: 'hidden' });
   await reloading(page, project, async () => project.joy('edit', 'FX-0003', '--title', 'Task 0.1 renamed'));
   await showBacklog(page);
-  const back = await backlogState(page);
-  expect(back.topId).toBe(place.topId);
-  expect(back.selectedId).toBe(place.selectedId);
-  expect(Math.abs(back.selectedAt! - place.selectedAt!)).toBeLessThan(ROW);
+  await expectPlaceWithinARow(place);
 });
 
 test('the refresh command keeps the place', async () => {
@@ -204,7 +216,7 @@ test('a new item through Joy: New Item keeps the selection where it was', async 
     await page.click('.quick-input-list .monaco-list-row[aria-label="task"]');
     const title = page.locator('.quick-input-widget:visible .quick-input-box input');
     await expect(page.locator('.quick-input-widget:visible .quick-input-message')).toContainText('Title for the new task');
-    await title.fill('Added during the e2e run');
+    await title.fill('Added during the end-to-end run');
     await title.press('Enter');
     await expect.poll(() => project.calls().some((c) => c.startsWith('done add task'))).toBe(true);
   });

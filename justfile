@@ -54,7 +54,7 @@ doctor:
     test -x node_modules/.bin/tsc             && echo "  tsc (node_modules): ok" || opt "tsc (node_modules)" "run just joy-vscode install"
     command -v gh   >/dev/null && ok gh "gh (GitHub CLI)" || opt "gh" "https://cli.github.com"
 
-# Typecheck, lint, format-check, and run unit tests.
+# Typecheck, lint, and the unit and component tests with coverage.
 check:
     npm run check
 
@@ -63,15 +63,24 @@ build:
     npm run build
     npm run package
 
-# Run extension-host tests via @vscode/test-cli.
-test-integration:
-    npm run test:integration
+# Run the unit tests (src/test/unit), optionally narrowed by a name filter.
+test-units filter="":
+    npm run test:units -- {{ if filter == "" { "" } else { "--grep " + quote(filter) } }}
 
-# Run the e2e specs: the plugin in a real VS Code against projects joy
-# builds for the run (JOY_BIN picks the joy, default the one on PATH; on a
-# machine without a display run it under xvfb-run).
-e2e:
-    npm run test:e2e
+# Run the component tests (src/test/component), optionally narrowed by a name filter.
+test-components filter="":
+    npm run test:components -- {{ if filter == "" { "" } else { "--grep " + quote(filter) } }}
+
+# Unit and component tests, then the coverage statistics over both.
+test:
+    npm run test
+
+# Run the end-to-end tests: the plugin in a real VS Code, in the extension
+# host and driven by Playwright, against projects joy builds for the run
+# (JOY_BIN picks the joy, default the one on PATH; on a machine without a
+# display run it under xvfb-run).
+test-end-to-end:
+    npm run test:end-to-end
 
 # Package the VSIX into package/ (bundle runs via the vsce prepublish hook).
 package:

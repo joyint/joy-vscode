@@ -17,9 +17,11 @@ Developers and product managers already using Joy who want to drive it from thei
 
 ## Design Principles
 
-- The `joy` CLI is the single source of truth. The extension reads and writes Joy state only via the CLI's machine-readable `--json` interface; `.joy/` files are watched read-only for refresh, never written directly.
-- The `joy` binary is expected on the system. The extension does not bundle it. A `joy.executablePath` setting overrides PATH lookup. A minimum joy version is declared in `package.json` and enforced at activation.
-- Passphrase entry happens once via VS Code's native `InputBox` and is piped to `joy auth --passphrase-stdin`. The extension never stores the passphrase or the session credential.
+- The `joy` CLI is the single source of truth. The extension reads and writes Joy state only through the CLI, never the `.joy/` files.
+- The `joy` binary is expected on the system; the extension does not bundle it.
+- The extension never stores the passphrase or the session credential.
+
+How each principle is built: [ARCHITECTURE.md](ARCHITECTURE.md#architectural-decisions).
 
 ## Scope Boundaries
 
