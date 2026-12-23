@@ -77,18 +77,31 @@ test-components filter="":
 test:
     npm run test
 
-# Run the end-to-end tests: the plugin in a real VS Code, in the extension
-# host and driven by Playwright, against projects joy builds for the run
-# (JOY_BIN picks the joy, default the one on PATH). VS Code needs a display:
-# on a machine without one (a CI runner) the run gets one from xvfb-run.
-test-end-to-end:
+# The end-to-end tests: group vscode (the extension in a real VS Code, in the
+# extension host and driven by Playwright, against projects joy builds for
+# the run; JOY_BIN picks the joy, default the one on PATH; VS Code needs a
+# display, and on a machine without one, a CI runner, the run gets one from
+# xvfb-run) and group release (`just release` against a local origin)
+test-end-to-end *ARGS:
     #!/usr/bin/env bash
     set -euo pipefail
-    if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
-        exec npm run test:end-to-end
+    cd "{{justfile_directory()}}"
+    group=all
+    for arg in {{ARGS}}; do case "$arg" in --force) ;; *) group=$arg ;; esac; done
+    case "$group" in all|vscode|release) ;;
+        *) echo "unknown group: $group (all, vscode, release)" >&2; exit 1 ;;
+    esac
+    if [ "$group" = all ] || [ "$group" = release ]; then
+        bats tests/end-to-end/release/release.bats
     fi
-    command -v xvfb-run >/dev/null || { echo "no display and no xvfb-run: install xvfb, or run with a display" >&2; exit 1; }
-    exec xvfb-run -a npm run test:end-to-end
+    if [ "$group" = all ] || [ "$group" = vscode ]; then
+        if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]; then
+            npm run test:end-to-end
+        else
+            command -v xvfb-run >/dev/null || { echo "no display and no xvfb-run: install xvfb, or run with a display" >&2; exit 1; }
+            xvfb-run -a npm run test:end-to-end
+        fi
+    fi
 
 # Package the VSIX into package/ (bundle runs via the vsce prepublish hook).
 package:
