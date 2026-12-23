@@ -92,13 +92,46 @@ test-end-to-end:
 package:
     npm run package
 
-# Local-only release: bump version files, record, commit, tag.
-# Follow with `just publish` once this succeeds.
-release bump="patch" prerelease="":
+# Release the branch integration: versions, tag, push, publish (bump: patch, minor, or major; prerelease: e.g. alpha, beta, rc1)
+release *ARGS:
     #!/usr/bin/env bash
     set -euo pipefail
-    if git describe --tags --exact-match HEAD >/dev/null 2>&1; then
-        echo "No changes since last tag, skipping."
+    stop() { echo "Not releasing: $1"; exit 1; }
+    bump=patch prerelease="" dry=""
+    for arg in {{ARGS}}; do
+        case "$arg" in
+            --dry-run) dry=--dry-run ;;
+            patch|minor|major) bump=$arg ;;
+            -*) stop "unknown flag $arg (--dry-run)." ;;
+            *) prerelease=$arg ;;
+        esac
+    done
+    # The release is cut from the validated state: the branch integration,
+    # as origin has it. It writes the versions, records and tags them,
+    # pushes and publishes, and tests nothing: that state passed every
+    # test before it was handed on for validation.
+    branch=$(git symbolic-ref -q --short HEAD || echo "a detached HEAD")
+    [ "$branch" = integration ] \
+        || stop "the checkout is on $branch, not on the branch integration (git switch integration)."
+    git fetch -q origin || stop "origin cannot be reached."
+    git rev-parse -q --verify refs/remotes/origin/integration >/dev/null \
+        || stop "origin has no branch integration: no state has been handed on for validation."
+    git merge-base --is-ancestor origin/integration HEAD \
+        || stop "the local integration is behind or apart from origin/integration (git merge --ff-only origin/integration)."
+    # A dry run takes every step and leaves out only what cannot be taken
+    # back (push, the tag on the forge, the uploads, the forge release);
+    # what it commits and tags here is taken back when it ends.
+    if [ -n "$dry" ]; then
+        [ -z "$(git status --porcelain)" ] || stop "a dry run starts from a clean checkout, so it can leave it as it found it."
+        start=$(git rev-parse HEAD)
+        tags_before=$(git tag -l)
+        trap 'git reset -q --hard "$start"; comm -13 <(sort <<< "$tags_before") <(git tag -l | sort) | xargs -r git tag -d >/dev/null; echo "Dry run: the checkout is back at ${start:0:8}."' EXIT
+    fi
+    # Run again after a failure: a tagged HEAD is released already and is
+    # only published (push, crates, forge release are idempotent).
+    if tag=$(git describe --tags --exact-match HEAD 2>/dev/null); then
+        echo "$tag is recorded already; publishing it."
+        just publish $dry
         exit 0
     fi
     just auto-commit
@@ -116,13 +149,27 @@ release bump="patch" prerelease="":
         echo "Error: working tree is not clean."
         exit 1
     fi
-    joy release bump "{{bump}}" "{{prerelease}}"
-    joy release record "{{bump}}" "{{prerelease}}"
+    joy release bump "$bump" "$prerelease"
+    joy release record "$bump" "$prerelease"
     tag=$(git describe --tags --exact-match HEAD 2>/dev/null || echo "unknown")
-    echo "Tagged ${tag} locally. Run 'just publish' to ship."
+    echo "Tagged ${tag}; publishing it."
+    just publish $dry
 
 # Push commits + tag. The pushed tag triggers .github/workflows/release.yml,
 # which builds the VSIX, creates/updates the GitHub release, and uploads to
 # the VS Code Marketplace and Open VSX.
-publish:
+publish *ARGS:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    dry=""
+    for arg in {{ARGS}}; do
+        case "$arg" in
+            --dry-run) dry=--dry-run ;;
+            *) echo "unknown flag: $arg (--dry-run)" >&2; exit 1 ;;
+        esac
+    done
+    if [ -n "$dry" ]; then
+        echo "Dry run: would push $(git symbolic-ref -q --short HEAD) and $(git describe --tags --exact-match HEAD 2>/dev/null || echo 'no tag') to origin and create the forge release."
+        exit 0
+    fi
     joy release publish
