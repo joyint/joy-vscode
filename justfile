@@ -107,20 +107,24 @@ test-end-to-end *ARGS:
 package:
     npm run package
 
-# Release the branch integration: versions, tag, push, publish (bump: patch, minor, or major; prerelease: e.g. alpha, beta, rc1)
+# Release the branch integration: versions, tag, push, publish (bump: patch, minor, or major; prerelease: e.g. alpha, beta, rc1; --dry-run; --force: no question)
 release *ARGS:
     #!/usr/bin/env bash
     set -euo pipefail
     stop() { echo "Not releasing: $1"; exit 1; }
-    bump=patch prerelease="" dry=""
+    bump=patch prerelease="" dry="" force=""
     for arg in {{ARGS}}; do
         case "$arg" in
             --dry-run) dry=--dry-run ;;
+            --force) force=--force ;;
             patch|minor|major) bump=$arg ;;
-            -*) stop "unknown flag $arg (--dry-run)." ;;
+            -*) stop "unknown flag $arg (--dry-run, --force)." ;;
             *) prerelease=$arg ;;
         esac
     done
+    # --force needs a joy whose release record takes it (JOY-0303-47).
+    [ -z "$force" ] || grep -q -- --force <<< "$(joy release record --help 2>/dev/null)" \
+        || stop "the installed joy does not know 'joy release record --force' yet; update joy, or release without --force."
     # The release is cut from the validated state: the branch integration,
     # as origin has it. It writes the versions, records and tags them,
     # pushes and publishes, and tests nothing: that state passed every
@@ -166,7 +170,7 @@ release *ARGS:
     fi
     unreleased=$(git rev-parse HEAD)
     joy release bump "$bump" "$prerelease"
-    joy release record "$bump" "$prerelease"
+    joy release record "$bump" "$prerelease" $force
     # Answered no, joy records nothing and still ends well. Without the tag
     # nothing is published, and the checkout goes back to before the bump.
     if ! tag=$(git describe --tags --exact-match HEAD 2>/dev/null); then
