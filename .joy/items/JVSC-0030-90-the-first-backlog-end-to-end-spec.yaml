@@ -1,0 +1,15 @@
+id: JVSC-0030-90
+title: The first backlog end-to-end spec counts joy calls before the item detail's load has returned
+type: bug
+status: in-progress
+priority: high
+assignees:
+- member: claude
+capabilities:
+- implement
+- review
+created_by: claude delegated-by:horst.schwarz@joydev.com
+created: 2026-12-25T04:06:31.156940960Z
+updated: 2026-12-25T07:06:35.985527137Z
+updated_by: claude delegated-by:horst.schwarz@joydev.com
+description: 'Nightly 51712040369 (2026-12-25) red: backlog.end-to-end.ts ''switching to the explorer and back keeps the place, without asking joy'' expected 14 joy call log lines, received 20. Cause, reproduced: scrollAndSelect clicks a row, the click opens the item detail, and the detail loads the item with six joy calls (show, milestone ls, project member, ls --all, auth status, project). The spec took its count while those were still running, so calls the click had set off landed during the explorer switch. The switch itself asks joy nothing, as JVSC-002B-7A specifies; the product is right, the spec was early. Proof: a JOY_BIN that delays only the detail''s ''project'' calls by 0.15 s fails the spec the same way on origin/main (expected 18, received 19) and passes with the fix. Fix: the spec waits until the detail shows the selected item, which it does once all those calls have returned, and counts from there.'
