@@ -1,0 +1,11 @@
+version: v0.4.1
+date: 2026-12-25
+previous: v0.4.0
+contributors:
+- id: claude delegated-by:horst.schwarz@joydev.com
+  events: 4
+  items: 1
+items:
+  bugs:
+  - id: JVSC-0030-90
+    title: The first backlog end-to-end spec counts joy calls before the item detail's load has returned
