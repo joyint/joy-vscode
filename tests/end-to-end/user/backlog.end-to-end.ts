@@ -76,6 +76,9 @@ async function detailOf(itemId: string): Promise<Frame> {
 test('switching to the explorer and back keeps the place, without asking joy', async () => {
   const place = await scrollAndSelect(page);
   expect(place.topId).toBeDefined();
+  // the click opened the item detail, which asks joy for the item; it shows
+  // the item once every one of those calls has returned, count from there
+  await detailOf(place.selectedId!);
   const calls = project.calls().length;
   await page.click('.activitybar a[aria-label^="Explorer"]');
   await page.waitForSelector(`${BACKLOG} .monaco-list`, { state: 'hidden' });
