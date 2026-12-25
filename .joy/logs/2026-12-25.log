@@ -2,3 +2,5 @@
 2026-12-25T04:06:31.158Z JVSC-0030-90 item.created [claude delegated-by:horst.schwarz@joydev.com]
 2026-12-25T07:06:35.958Z auth auth.session_created "session created for claude via delegation token" [claude delegated-by:horst.schwarz@joydev.com]
 2026-12-25T07:06:35.986Z JVSC-0030-90 item.status_changed "new -> in-progress" [claude delegated-by:horst.schwarz@joydev.com]
+2026-12-25T07:06:36.013Z JVSC-0030-90 comment.added [claude delegated-by:horst.schwarz@joydev.com]
+2026-12-25T07:06:36.030Z JVSC-0030-90 item.status_changed "in-progress -> closed" [claude delegated-by:horst.schwarz@joydev.com]
