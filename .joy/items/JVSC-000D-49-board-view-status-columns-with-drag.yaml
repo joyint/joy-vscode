@@ -1,30 +1,45 @@
 id: JVSC-000D-49
+
 title: 'Board view: status columns with drag and drop and card actions'
+
 type: story
+
 status: closed
+
 priority: medium
+
 parent: JVSC-0001-D4
+
 assignees:
 - member: ai:claude@joy
+
 capabilities:
 - plan
+
 - implement
+
 - review
+
 effort: 5
+
 created_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 created: 2026-07-08T18:04:00.538574242Z
-updated: 2026-09-20T02:10:52.583576255Z
-updated_by: horst.schwarz@joydev.com
+
 comments:
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-07-08T18:07:45.672965157Z
   text: 'Additional requirement from operator: board header gets a text filter (instant, matches item id and title) and a sort control with ascending/descending toggle over created, updated, id, title, effort, priority, type.'
+
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-07-08T18:26:59.404126359Z
   text: 'Plan: singleton WebviewPanel (joy.openBoard) with columns New (new+open), In progress, Review, Done (closed); deferred stays off the board like in the app. Card drop triggers the column verb (reopen/start/submit/close), double click opens the item detail view. Header: instant text filter on id and title, sort select (created, updated, id, title, effort, priority, type) with asc/desc toggle, applied within columns. Data via joy ls --all; refresh on .joy/items watcher and after every action.'
+
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-07-08T18:29:06.920956880Z
   text: '[x] BoardPanel singleton webview with CSP nonce, DOM-built cards. [x] Columns New/In progress/Review/Done with drop verbs reopen/start/submit/close and same-column drop guard. [x] Instant filter on id+title, sort over updated/created/id/title/effort/priority/type with asc/desc toggle. [x] Double click opens item detail. [x] Watcher refresh wired. [x] check and build green. Manual UI verification pending, keep in review.'
+
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-07-09T05:13:33.702022484Z
   text: 'Rework per operator: all six workflow statuses as columns (docs /joy/docs/features#status-workflow), empty columns slim but still droppable, counter in each column title. Drop verbs now approve/start/submit/close/defer plus status new for the New column.'
+

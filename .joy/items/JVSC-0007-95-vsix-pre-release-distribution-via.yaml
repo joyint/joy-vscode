@@ -1,31 +1,34 @@
 id: JVSC-0007-95
+
 title: VSIX pre-release distribution via GitHub Releases
+
 type: story
+
 status: closed
+
 priority: medium
+
 parent: JVSC-0001-D4
+
 assignees:
 - member: ai:claude@joy
+
 deps:
 - JVSC-0003-E2
+
 capabilities:
 - plan
+
 - implement
+
 - review
+
 effort: 3
+
 created_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 created: 2026-05-16T01:20:05.616133811Z
-updated: 2026-09-20T02:11:31.356768168Z
-updated_by: horst.schwarz@joydev.com
-description: |-
-  Make the extension installable for early testers before any marketplace publishing.
 
-  GitHub Actions workflow that runs `vsce package` on tagged commits and attaches the produced `.vsix` to the GitHub Release. Versioning follows semantic versioning aligned with `joy release` (format `v0.0.0`). README gets an 'Install (preview)' section explaining the two installation paths:
-
-  - VS Code UI: Command Palette -> 'Extensions: Install from VSIX...'
-  - CLI: `code --install-extension joy-vscode-X.Y.Z.vsix`
-
-  Scope is intentionally minimal: no publisher account, no marketplace metadata, no signing - just an installable VSIX asset on every tagged release so a small group of testers can try the extension and report back. Full marketplace + Open VSX publishing remains tracked under JVSC-0006-79.
 comments:
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-05-16T02:13:39.711098861Z
@@ -63,6 +66,7 @@ comments:
     Cross-platform: VSIX is platform-agnostic JS bundle; both install paths (code CLI + Command Palette) work on Linux/macOS/Windows. Workflow runs on linux only because the artifact doesn't depend on the runner platform.
 
     Joy release flow integration note: joy-vscode's .joy/project.yaml currently does not declare version-files, so 'joy release bump' won't touch package.json. The workflow derives version from the git tag, sidestepping that. Configuring version-files belongs to a future bookkeeping task.
+
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-05-16T02:16:57.400478651Z
   text: |-
@@ -104,6 +108,7 @@ comments:
     Cross-platform check (per JVSC-0008-7C): VSIX is platform-agnostic JS, both install paths (code --install-extension, Command Palette) work on Linux, macOS, and Windows; release runs on linux only because the artifact is universal.
 
     Verification: npm run check (32 unit) + npm run build (10.4 KB bundle) + npm run package locally produces a clean 9.72 KB joy-vscode-0.0.0.vsix with just runtime artifacts.
+
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-05-16T02:21:08.977493271Z
   text: |-
@@ -117,6 +122,7 @@ comments:
     - CONTRIBUTING.md 'Releasing' section gets updated to describe the canonical flow ('just release patch' then 'just publish')
 
     Verification step: run 'joy release show' after the edit to confirm the YAML still parses cleanly and joy recognizes the version-files entry.
+
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-05-16T02:22:34.290827624Z
   text: |-
@@ -133,3 +139,14 @@ comments:
     - The release.yml workflow's 'npm version --allow-same-version' is now described as a safety net for tag/package.json drift, not the source of truth
 
     Open verification step (for the human reviewer): the first 'just release patch' should be observed to rewrite package.json's '"version": "0.0.0"' to the bumped value. If joy's bumper only understands Cargo-style 'version = "x.y.z"' assignments and not the JSON quoted-key form, that would surface here. The release.yml safety net catches that case at workflow time, but the canonical flow would need a follow-up (e.g. a custom version-files format hint, or a pre-bump npm version step in the justfile).
+
+description: |-
+  Make the extension installable for early testers before any marketplace publishing.
+
+  GitHub Actions workflow that runs `vsce package` on tagged commits and attaches the produced `.vsix` to the GitHub Release. Versioning follows semantic versioning aligned with `joy release` (format `v0.0.0`). README gets an 'Install (preview)' section explaining the two installation paths:
+
+  - VS Code UI: Command Palette -> 'Extensions: Install from VSIX...'
+  - CLI: `code --install-extension joy-vscode-X.Y.Z.vsix`
+
+  Scope is intentionally minimal: no publisher account, no marketplace metadata, no signing - just an installable VSIX asset on every tagged release so a small group of testers can try the extension and report back. Full marketplace + Open VSX publishing remains tracked under JVSC-0006-79.
+

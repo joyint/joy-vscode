@@ -1,34 +1,27 @@
 id: JVSC-0002-71
+
 title: Resolve joy executable and enforce minimum version
+
 type: task
+
 status: closed
+
 priority: medium
+
 parent: JVSC-0001-D4
+
 assignees:
 - member: ai:claude@joy
+
 capabilities:
 - implement
+
 effort: 3
+
 created_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 created: 2026-05-15T10:18:55.544112342Z
-updated: 2026-05-16T02:10:18.582145525Z
-updated_by: horst.schwarz@joydev.com
-history:
-- date: 2026-05-16T01:46:15.002194416Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-05-16T01:49:31.264942687Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-05-16T01:57:27.778564626Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-05-16T01:59:50.708896490Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-05-16T02:06:55.784705015Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-05-16T02:08:49.815262720Z
-  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-- date: 2026-05-16T02:10:18.582145525Z
-  by: horst.schwarz@joydev.com
-description: 'Locate the joy binary at extension activation: read joy.executablePath setting, fall back to PATH lookup. If missing, show a clear status bar message and command palette entry pointing to install docs. On resolve, run joy --version --json and compare against a minimum version declared in package.json. If too old, surface a notification with a Run joy update action. The resolver is reused by all other extension features and any future companion modules.'
+
 comments:
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-05-16T01:46:30.047538719Z
@@ -49,6 +42,7 @@ comments:
     - integration: joy.openInstallDocs is registered; viewsWelcome is contributed under joyBacklog.
 
     Scope kept tight to this story: a dedicated CLI-presence status bar item, separate from the session-indicator status bar item in JVSC-0005-FD. Both can coexist.
+
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-05-16T01:49:27.707810278Z
   text: |-
@@ -77,6 +71,7 @@ comments:
     - Totals: 25 unit + 12 integration, all green
 
     Verification: in a fresh Extension Development Host on Linux without joy on PATH, the activity bar Backlog view should now show 'The joy CLI was not found. [Install joy] [Set executable path]' instead of erroring on first invocation. The status bar item displays 'Joy CLI: not found' with the install-docs click target.
+
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-05-16T01:57:50.437964154Z
   text: |-
@@ -105,6 +100,7 @@ comments:
     - Resolver finds a common path when bare + shell both miss but a common path exists and is OK.
     - Resolver still returns missing when all four tiers fail.
     - Existing tests get the two new deps stubbed (getCommonPaths: () => [], pathExists: async () => false) so they keep passing without becoming common-path-dependent.
+
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-05-16T01:59:47.152990433Z
   text: |-
@@ -134,6 +130,7 @@ comments:
     The motivating case (this maintainer's .bashrc with [[ $- != *i* ]] && return guarding the PATH export) is now covered by the common-paths tier: ~/.local/bin/joy is in the Unix list and gets picked up via fs.access before any shell invocation.
 
     Re-submitting.
+
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-05-16T02:07:04.188097642Z
   text: |-
@@ -158,6 +155,7 @@ comments:
     joy.executablePath gets a markdownDescription with a [Configure...](command:joy.configureExecutablePath) link so the configure dialog is reachable directly from Settings UI.
 
     Tests: 1 new integration test for joy.configureExecutablePath registration. The InputBox flow itself is not unit-testable without complex VS Code API mocking; the logic that prepares the placeholder string (auto-detected vs none) can be exercised through the integration test by inspecting the registered command exists.
+
 - author: ai:claude@joy delegated-by:horst.schwarz@joydev.com
   date: 2026-05-16T02:08:49.052064053Z
   text: |-
@@ -186,3 +184,28 @@ comments:
     - Bundle 10.4 KB
 
     Status to user: tooltip on the new status bar item lists the absolute path verbatim, click opens the configure dialog with that same path as placeholder text - placeholder UX preserved without trying to hack the Settings UI's input field.
+
+description: 'Locate the joy binary at extension activation: read joy.executablePath setting, fall back to PATH lookup. If missing, show a clear status bar message and command palette entry pointing to install docs. On resolve, run joy --version --json and compare against a minimum version declared in package.json. If too old, surface a notification with a Run joy update action. The resolver is reused by all other extension features and any future companion modules.'
+
+history:
+- date: 2026-05-16T01:46:15.002194416Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-05-16T01:49:31.264942687Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-05-16T01:57:27.778564626Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-05-16T01:59:50.708896490Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-05-16T02:06:55.784705015Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-05-16T02:08:49.815262720Z
+  by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
+- date: 2026-05-16T02:10:18.582145525Z
+  by: horst.schwarz@joydev.com
+
