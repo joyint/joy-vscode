@@ -1,17 +1,24 @@
 id: JVSC-0009-60
+
 title: Configure joy forge for item-grouped GitHub releases
+
 type: task
+
 status: new
+
 priority: medium
+
 parent: JVSC-0001-D4
+
 capabilities:
 - implement
+
 effort: 3
+
 created_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
+
 created: 2026-05-16T02:30:34.039929656Z
-updated: 2026-05-16T02:30:34.039929656Z
-updated_by: ai:claude@joy delegated-by:horst.schwarz@joydev.com
-history: []
+
 description: |-
   Currently 'joy release publish' prints 'No forge configured; publish done.' and only pushes the tag - the GitHub release itself is produced by .github/workflows/release.yml, which writes generic install instructions. The closed items (stories, tasks, decisions, contributors) that joy collects in 'joy release record' never make it to the release page.
 
@@ -25,3 +32,6 @@ description: |-
   Verification: tag v0.1.1 (or whichever is next), 'just release patch && just publish'. Release page should list every item closed since v0.1.0, grouped by type, with contributor counts; VSIX asset attached.
 
   Out of scope: editing the release-notes content itself. Joy controls that.
+
+history: []
+
