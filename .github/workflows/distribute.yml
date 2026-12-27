@@ -1,0 +1,92 @@
+# Brings a released version to one external channel. Nothing starts this by
+# itself: a release only builds and fills the GitHub release
+# (release.yml), and `just distribute` starts one run per channel that was
+# confirmed, for a version whose build is through. The run's title says
+# version and channel; `just distribute` reads there what was sent already.
+# The extension uploaded is the one on the GitHub release of the version. A
+# prerelease goes to none of these channels, and a missing key fails the
+# run, so what is green was sent.
+
+name: Distribute
+run-name: "${{ inputs.tag }}: ${{ inputs.channel }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Released version (for example v0.4.2)
+        required: true
+        type: string
+      channel:
+        description: Where it goes
+        required: true
+        type: choice
+        options: [marketplace, open-vsx]
+
+permissions:
+  contents: read
+
+# One run per channel at a time, in the order they were started, so that an
+# older version never ends after a newer one. GitHub keeps one run waiting
+# and drops the one that waited before it, which the newer one overtakes.
+concurrency:
+  group: distribute-${{ inputs.channel }}
+  cancel-in-progress: false
+
+jobs:
+  marketplace:
+    if: ${{ inputs.channel == 'marketplace' && !contains(inputs.tag, '-') }}
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      # vsce, at the version the lock file names
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch the extension
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" --pattern "joy-vscode-${TAG#v}.vsix" --pattern SHA256SUMS --dir package
+          cd package && sha256sum -c SHA256SUMS
+
+      - name: Publish to VS Code Marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          : "${VSCE_PAT:?the repository secret VSCE_PAT is missing, so nothing can be published}"
+          npx @vscode/vsce publish --packagePath "package/joy-vscode-${TAG#v}.vsix"
+
+  open-vsx:
+    if: ${{ inputs.channel == 'open-vsx' && !contains(inputs.tag, '-') }}
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Fetch the extension
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" --pattern "joy-vscode-${TAG#v}.vsix" --pattern SHA256SUMS --dir package
+          cd package && sha256sum -c SHA256SUMS
+
+      - name: Publish to Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          : "${OVSX_PAT:?the repository secret OVSX_PAT is missing, so nothing can be published}"
+          npx --yes ovsx publish "package/joy-vscode-${TAG#v}.vsix" -p "$OVSX_PAT"
