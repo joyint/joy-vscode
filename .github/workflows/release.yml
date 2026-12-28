@@ -2,8 +2,9 @@ name: Release
 
 # Local-first release (mirrors the joy subproject / ADR-032): `just publish`
 # runs `joy release publish`, which pushes the commits and the vX.Y.Z tag. That
-# tag push triggers this workflow, which builds the VSIX, creates or updates the
-# GitHub release, and uploads to the VS Code Marketplace and Open VSX.
+# tag push triggers this workflow, which builds the VSIX and creates or updates
+# the GitHub release. The VS Code Marketplace and Open VSX are distribute.yml,
+# which only `just distribute` starts.
 on:
   push:
     tags:
@@ -11,11 +12,6 @@ on:
 
 permissions:
   contents: write
-
-env:
-  # Present only when the Open VSX upload is configured. The ovsx step self-skips
-  # while this is empty, so Open VSX stays optional.
-  OVSX_PAT: ${{ secrets.OVSX_PAT }}
 
 jobs:
   release:
@@ -90,15 +86,3 @@ jobs:
               --title "v${{ steps.version.outputs.version }}" \
               --notes-file "$RUNNER_TEMP/notes.md"
           fi
-
-      # Stable tags (vX.Y.Z) publish to the registries; pre-release tags
-      # (vX.Y.Z-rc1, etc.) only produce a GitHub release with the attached VSIX.
-      - name: Publish to VS Code Marketplace
-        if: ${{ steps.version.outputs.prerelease == 'false' }}
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: npx @vscode/vsce publish --packagePath "${{ steps.version.outputs.vsix }}"
-
-      - name: Publish to Open VSX
-        if: ${{ steps.version.outputs.prerelease == 'false' && env.OVSX_PAT != '' }}
-        run: npx --yes ovsx publish "${{ steps.version.outputs.vsix }}" -p "$OVSX_PAT"
