@@ -65,9 +65,9 @@ export class Project {
 
   /** Add an item and return its id. */
   add(type: string, title: string, ...flags: string[]): string {
-    const out = this.joy('add', type, title, ...flags);
-    const id = out.match(/Created (\S+)/)?.[1];
-    if (!id) throw new Error(`joy add printed no id: ${out}`);
+    // not at a terminal joy add prints the id alone (JOY-02E1-10)
+    const id = this.joy('add', type, title, ...flags).trim();
+    if (!id) throw new Error('joy add printed no id');
     return id;
   }
 
