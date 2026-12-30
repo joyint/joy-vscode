@@ -150,7 +150,9 @@ test('moving a card on the board keeps the backlog place and shows the item once
   expect(await rowsOf(page, place.selectedId!)).toBe(1);
   await expect(board.locator('.column[data-column="deferred"] .card', { hasText: place.selectedId! })).toHaveCount(1);
   await expect(board.locator('.card', { hasText: place.selectedId! })).toHaveCount(1);
-  await page.keyboard.press('Control+W');
+  // Not Control+W: the board has the focus, so it would have to confirm the
+  // very key that closes it. When it was gone first, the press never ended.
+  await runCommand(page, 'View: Close Editor');
 });
 
 test('deleting the selected item in the detail leaves the rows above it in place', async () => {
