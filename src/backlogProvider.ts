@@ -17,7 +17,6 @@ const TYPE_ICONS: Record<JoyItemType, string> = {
   rework: 'tools',
   decision: 'law',
   idea: 'lightbulb',
-  // Jobs are items too since JOY-01FE-37: delegated AI work, hence the robot.
   job: 'robot',
 };
 
@@ -47,7 +46,6 @@ export class BacklogProvider implements vscode.TreeDataProvider<BacklogNode> {
     this.emitter.fire();
   }
 
-  /** Change the chronological ordering and re-render. */
   setOrder(order: BacklogOrder): void {
     if (order === this.order) return;
     this.order = order;
@@ -108,9 +106,8 @@ export class BacklogProvider implements vscode.TreeDataProvider<BacklogNode> {
         this.shownRoots = this.cachedRoots;
         this.loadErrorEmitter.fire(undefined);
       } catch (err) {
-        // A failed load keeps the tree that is shown: an empty tree threw
-        // away the reader's scroll position and selection, and the next
-        // load started again at the top.
+        // A failed load keeps the tree that is shown, so the reader's scroll
+        // position and selection survive.
         this.cachedRoots = this.shownRoots;
         this.loadErrorEmitter.fire(err instanceof Error ? err.message : String(err));
       } finally {

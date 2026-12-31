@@ -14,8 +14,8 @@ export const STATUSES: readonly JoyItemStatus[] = [
  * CLI invocation moving an item from `current` to `target`, preferring the
  * governed shortcut verbs: approve (new to open), reopen (out of closed or
  * deferred), start, rework (review back to work), submit, close, defer. A
- * move back to new has no verb and sets the status directly. Returns
- * undefined for a no-op or an unknown target.
+ * move back to new has no verb and sets the status directly. `undefined` for
+ * a no-op or unknown target.
  */
 export function moveArgs(
   id: string,

@@ -7,7 +7,6 @@ export function isAiMember(id: string): boolean {
   return id !== '' && !id.includes('@') && !id.startsWith('m-');
 }
 
-/** The AI members among a project's member keys, sorted. */
 export function aiMembers(keys: readonly string[]): string[] {
   return keys.filter(isAiMember).sort();
 }

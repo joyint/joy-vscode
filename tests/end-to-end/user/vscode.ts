@@ -24,13 +24,10 @@ export class Project {
     mkdirSync(this.dir);
     this.callLog = join(root, 'calls.log');
     this.failFlag = join(root, 'fail-next-ls');
-    // The plugin runs joy through this wrapper: it logs every call and its
-    // return, and fails the next list of items (`ls --all`) once when asked
-    // to. The backlog asks for the items and the milestones (`milestone ls`)
-    // at the same moment: a failure for whichever `ls` came first hit the
-    // milestones alone at times, which the backlog shows as none and not as
-    // a failed load, and both at other times, when two calls saw the flag
-    // before either took it away.
+    // Wrapper through which the plugin runs joy: logs every call and its
+    // return, and fails the next item list (`ls --all`) once when asked. The
+    // flag file is removed by the call it fails; the milestones call
+    // (`milestone ls`) made at the same moment does not match.
     this.wrapper = join(root, 'joy');
     writeFileSync(
       this.wrapper,
@@ -65,7 +62,7 @@ export class Project {
 
   /** Add an item and return its id. */
   add(type: string, title: string, ...flags: string[]): string {
-    // not at a terminal joy add prints the id alone (JOY-02E1-10)
+    // not at a terminal joy add prints the id alone
     const id = this.joy('add', type, title, ...flags).trim();
     if (!id) throw new Error('joy add printed no id');
     return id;
@@ -208,7 +205,6 @@ export async function rowOffset(page: Page, itemId: string): Promise<number | un
   );
 }
 
-/** How many drawn backlog rows show the item. */
 export async function rowsOf(page: Page, itemId: string): Promise<number> {
   return page.locator(`${ROWS}[aria-label*="${itemId}"]`).count();
 }
@@ -218,9 +214,8 @@ export const ROW = 22;
 
 /**
  * Scroll the backlog until the row titled `anchor` is at the top of the view
- * and select the row under the middle. Ctrl+Down (VS Code's list.scrollDown)
- * moves the list by exactly one row, so every start is alike; the mouse
- * wheel scrolls by varying amounts.
+ * and select the row under the middle. Ctrl+Down (list.scrollDown) moves
+ * exactly one row, so every start is alike; the mouse wheel varies.
  */
 export async function scrollAndSelect(page: Page, anchor = 'Story 9'): Promise<BacklogState> {
   const box = (await page.locator(`${BACKLOG} .monaco-list`).boundingBox())!;

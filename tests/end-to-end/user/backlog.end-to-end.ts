@@ -38,7 +38,6 @@ test.afterAll(async () => {
   await app?.close();
 });
 
-/** The place is exactly where it was. */
 async function expectPlaceKept(place: BacklogState): Promise<void> {
   const now = await backlogState(page);
   expect(now.topId).toBe(place.topId);
@@ -48,25 +47,21 @@ async function expectPlaceKept(place: BacklogState): Promise<void> {
 }
 
 /**
- * The place after the view was opened again through the activity bar. That
- * gives the view the focus, and VS Code's tree view then centres the selected
- * row (its `focus` reveals the selection at one half). scrollAndSelect picks
- * the row under the middle, so the list moves as a whole by less than a row;
- * by how much depends on the height of the window alone. The row that was at
- * the top can therefore sit just below the top edge, with the row before it
- * showing above.
+ * The place after the view was reopened through the activity bar: that
+ * focuses the view and VS Code's tree centres the selected row, so the list
+ * moves as a whole by less than a row (the amount depends on window height).
+ * The row that was at the top can sit just below the top edge, with the row
+ * before it showing above.
  */
 async function expectPlaceWithinARow(place: BacklogState): Promise<void> {
   const now = await backlogState(page);
   expect(now.selectedId).toBe(place.selectedId);
   const moved = now.selectedAt! - place.selectedAt!;
   expect(Math.abs(moved)).toBeLessThan(ROW);
-  // scrollAndSelect left the top row exactly at the top edge
   expect(await rowOffset(page, place.topId!)).toBe(moved);
   expect(now.message).toBeUndefined();
 }
 
-/** The item detail of the selected item. */
 async function detailOf(itemId: string): Promise<Frame> {
   const frame = await webviewFrame(page, '.item-head .item-id');
   await expect(frame.locator('.item-id')).toHaveText(itemId);
@@ -76,8 +71,8 @@ async function detailOf(itemId: string): Promise<Frame> {
 test('switching to the explorer and back keeps the place, without asking joy', async () => {
   const place = await scrollAndSelect(page);
   expect(place.topId).toBeDefined();
-  // the click opened the item detail, which asks joy for the item; it shows
-  // the item once every one of those calls has returned, count from there
+  // the click opened the item detail, which asks joy for the item; it shows the
+  // item once every one of those calls has returned, count from there
   await detailOf(place.selectedId!);
   const calls = project.calls().length;
   await page.click('.activitybar a[aria-label^="Explorer"]');
@@ -151,7 +146,7 @@ test('moving a card on the board keeps the backlog place and shows the item once
   await expect(board.locator('.column[data-column="deferred"] .card', { hasText: place.selectedId! })).toHaveCount(1);
   await expect(board.locator('.card', { hasText: place.selectedId! })).toHaveCount(1);
   // Not Control+W: the board has the focus, so it would have to confirm the
-  // very key that closes it. When it was gone first, the press never ended.
+  // very key that closes it.
   await runCommand(page, 'View: Close Editor');
 });
 

@@ -51,8 +51,8 @@
     render();
   });
 
-  // The filter stays visible at all times for discoverability; it is only
-  // disabled while we do not yet know who "me" is.
+  // The filter stays visible at all times; it is disabled only while "me" is
+  // unknown.
   function updateMineButton() {
     mineButton.disabled = !member;
     mineButton.title = member
@@ -207,11 +207,11 @@
     return { columns: positions, boardLeft: board.scrollLeft };
   }
 
-  /** Put the reader back where they were. Every render replaces all columns,
-   * so without this an edit in the sidebar sends long columns back to the top
-   * and the next item has to be searched for again. Positions past the new
-   * end are clamped by the browser, so a shrunken column just lands at its
-   * bottom instead of jumping. */
+  /**
+   * Every render replaces all columns, so scroll positions are put back
+   * here. Positions past the new end are clamped by the browser, so a
+   * shrunken column lands at its bottom.
+   */
   function restoreScroll(scroll) {
     for (const node of board.querySelectorAll('.column[data-column]')) {
       const body = node.querySelector('.column-body');

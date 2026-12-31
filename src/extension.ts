@@ -250,10 +250,10 @@ function registerCommands(
   });
 
   sub('joy.initCopilot', async () => {
-    // `joy ai init --tool copilot` writes .github/copilot-instructions.md (which
-    // VS Code Copilot reads automatically), registers the copilot member,
-    // and adds the gitignore entries. Registering the member is attested with
-    // the operator passphrase, so prompt for it and feed it on stdin.
+    // `joy ai init --tool copilot` writes .github/copilot-instructions.md (read
+    // by VS Code Copilot), registers the copilot member and adds the gitignore
+    // entries. Registering the member is attested with the operator passphrase,
+    // so prompt for it and feed it on stdin.
     const passphrase = await vscode.window.showInputBox({
       title: 'Joy: Set up Copilot Integration',
       prompt:
@@ -279,12 +279,11 @@ function registerCommands(
   });
 
   sub('joy.addDelegationToken', async () => {
-    // The operator issues a delegation token for one of the AI members they
-    // have delegated to (auth status -> delegated_sessions), then pastes it to
-    // the AI, which redeems it with `joy auth --token <token> --json`.
-    // Every AI member of the project. `joy auth token add` itself checks that
-    // the current operator may issue a token for the chosen one (and creates the
-    // delegation on first use), so no extra filtering is needed here.
+    // The operator issues a delegation token for one of the AI members
+    // delegated to (auth status -> delegated_sessions) and pastes it to the AI,
+    // which redeems it with `joy auth --token <token> --json`. The list is
+    // every AI member: `joy auth token add` checks that the operator may issue
+    // a token for the chosen one (and creates the delegation on first use).
     let members: string[];
     try {
       const project = await client.runJson<{ data: { members?: Record<string, unknown> } }>([
@@ -546,10 +545,10 @@ function isItemNode(value: unknown): value is ItemNode {
 }
 
 /**
- * Best-effort: make sure VS Code Copilot honours instruction files so it reads
- * the `.github/copilot-instructions.md` joy just wrote. A missing Copilot
- * extension leaves the setting unregistered; the write then no-ops and the file
- * is simply there for whenever Copilot is installed.
+ * Best-effort: make VS Code Copilot honour instruction files so it reads the
+ * `.github/copilot-instructions.md` joy wrote. Without the Copilot extension
+ * the setting is unregistered, the write no-ops, and the file waits for
+ * Copilot.
  */
 async function enableCopilotInstructionFiles(): Promise<void> {
   try {

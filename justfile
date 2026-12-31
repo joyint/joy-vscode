@@ -1,10 +1,6 @@
-# Joy VS Code extension -- Task Runner
-#
-# Lifecycle recipes mirror the umbrella's expectations: install, check,
-# release, distribute. `just release` pushes the tag; the tag push then
-# drives the GitHub release from CI (.github/workflows/release.yml), and
-# `just distribute` starts the Marketplace and Open VSX uploads
-# (.github/workflows/distribute.yml).
+# `just release` pushes the tag; the tag push then drives the GitHub release
+# from CI (.github/workflows/release.yml), and `just distribute` starts the
+# Marketplace and Open VSX uploads (.github/workflows/distribute.yml).
 
 # Where `just distribute` brings a release, in this order
 channels := "marketplace open-vsx"
@@ -89,11 +85,9 @@ test: (_clean-env "_test")
 _test:
     npm run test
 
-# The end-to-end tests: group vscode (the extension in a real VS Code, in the
-# extension host and driven by Playwright, against projects joy builds for
-# the run; JOY_BIN picks the joy, default the one on PATH; VS Code needs a
-# display, and on a machine without one, a CI runner, the run gets one from
-# xvfb-run) and group release (`just release` against a local origin)
+# JOY_BIN picks the joy (default: the one on PATH). VS Code needs a display; on
+# a machine without one, such as a CI runner, the run gets one from xvfb-run.
+# The end-to-end tests: group vscode (the extension in a real VS Code, in the extension host and driven by Playwright, against projects joy builds for the run) and group release (`just release` against a local origin)
 test-end-to-end *ARGS:
     JOYINT_TEST_ARGS="{{ARGS}}" "{{just_executable()}}" _clean-env _test-end-to-end
 
@@ -123,13 +117,12 @@ _test-end-to-end:
 package:
     npm run package
 
-# Shows what will be released, asks once and does exactly that. --dry-run
-# ends after the overview and changes nothing. --test-run takes every step
-# here, publishes nothing and puts everything back. The release is cut from
-# the validated state, the branch integration as origin has it, and tests
-# nothing: that state passed every test before it was handed on for
-# validation. This recipe is the same text in every Joyint justfile, keep
-# the copies identical.
+# Shows what will be released, asks once and does exactly that. --dry-run ends
+# after the overview and changes nothing. --test-run takes every step here,
+# publishes nothing and puts everything back. The release is cut from the
+# validated state, the branch integration as origin has it, and runs no tests.
+# This recipe is the same text in every Joyint justfile, keep the copies
+# identical.
 # Release the branch integration: versions, tag, push, forge release (bump: patch, minor, or major; prerelease: e.g. alpha, beta, rc1; --dry-run: only the overview; --test-run: all of it, nothing published; --force: no question)
 release *ARGS:
     #!/usr/bin/env bash
@@ -245,12 +238,11 @@ release *ARGS:
     echo "Tagged $next; publishing it."
     just publish $mode
 
-# For an overview, which must change nothing here: joy writes its log and may
-# bring a project up to date on any call, and a fetch moves branches and
-# tags, so all of that happens to the copy. The copy stands where a release
-# starts, on the checkout's integration or, where that is missing or older,
-# on origin's, and has joy's own files as they lie in the checkout. The same
-# text in every Joyint justfile, keep the copies identical.
+# An overview must change nothing here, but joy writes its log and may migrate a
+# project on any call, and a fetch moves branches and tags: all of that happens
+# to the copy. It stands on the checkout's integration or, where that is missing
+# or older, on origin's, with joy's own files as in the checkout. The same text
+# in every Joyint justfile, keep the copies identical.
 # Copy the checkout <dir> into <to>, with origin's integration and tags
 [private]
 _look dir to:
@@ -276,11 +268,10 @@ _look dir to:
         ! value=$(git -C "$dir" config "$key") || git config "$key" "$value"
     done
 
-# The version joy gives a release after <current>, by the rule of `joy
-# release bump`: a prerelease (0.26.0-rc1) is finished by the release it was
-# for, and the same label again counts up (rc1.1). The release hands joy the
-# result, so what the overview names is what is recorded. The same text in
-# every Joyint justfile, keep the copies identical.
+# By the rule of `joy release bump`: a prerelease (0.26.0-rc1) is finished by
+# the release it was for, and the same label again counts up (rc1.1). The
+# release hands joy the result. The same text in every Joyint justfile, keep the
+# copies identical.
 # Print the version after <current> for a bump and a prerelease label
 [private]
 _next-version current bump prerelease="":
@@ -301,8 +292,9 @@ _next-version current bump prerelease="":
     fi
     echo "v$major.$minor.$patch${label:+-$label}"
 
-# Push commits + tag. The pushed tag triggers .github/workflows/release.yml,
-# which builds the VSIX and creates/updates the GitHub release.
+# The pushed tag triggers .github/workflows/release.yml, which builds the VSIX
+# and creates or updates the GitHub release.
+# Push commits and the tag.
 publish *ARGS:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -353,13 +345,10 @@ distribute *ARGS:
     for channel in "${confirmed[@]}"; do just _distribute-to "$channel" "$version" || failed=1; done
     exit "$failed"
 
-# One line per channel, for `distribute` here and `distribute-all` in the
-# project: <channel>|<its name>|<version>|<state>|<what the overview
-# says>|<crates it uploads>|<crates it misses on crates.io>. State is
-# `ready`, `waits` (for those crates and nothing else) or `no`. It only
-# reads: the tags of origin, the runs of release.yml and distribute.yml, the
-# index of crates.io. The same text in every Joyint justfile that has it,
-# keep the copies identical.
+# One line per channel: <channel>|<its name>|<version>|<state>|<what the
+# overview says>|<crates it uploads>|<crates it misses on crates.io>. State is
+# `ready`, `waits` (for those crates and nothing else) or `no`. Read only. The
+# same text in every Joyint justfile that has it, keep the copies identical.
 # Say for each channel, or the one named, what can be done with a version
 [private]
 _channels version="" only="":
@@ -381,8 +370,8 @@ _channels version="" only="":
         git init -q --bare "$from"
         git -C "$from" fetch -q --depth 1 "$url" "refs/tags/$version" || stop "the tag $version cannot be fetched."
     fi
-    # Before there was a `distribute`, a release went to every channel by
-    # itself: such a version is not sent a second time.
+    # A version cut before `distribute` existed went to every channel with its
+    # release: it is not sent a second time.
     build="" sent="" with_release=""
     grep -q '^distribute ' <<< "$(git -C "$from" show "$at:justfile")" || with_release="went out with its release, before there was a just distribute"
     # Nothing goes out before the build the tag started is through.
@@ -493,10 +482,9 @@ _channels version="" only="":
         echo "$channel|$label|$version|$state|$text|$brings|$misses"
     done
 
-# What is possible is asked again right before: time has passed since the
-# overview. The crates are uploaded from here, everything else by a run of
-# distribute.yml, one per channel. The same text in every Joyint justfile
-# that has it, keep the copies identical.
+# Asks again right before what is possible: time has passed since the overview.
+# Crates are uploaded from here, everything else by a run of distribute.yml. The
+# same text in every Joyint justfile that has it, keep the copies identical.
 # Bring a released version to one channel, without a question
 [private]
 _distribute-to channel version:
@@ -519,13 +507,11 @@ _distribute-to channel version:
 _clean-env recipe:
     #!/usr/bin/env bash
     # No test sees the data of the person at this machine: not their home,
-    # accounts, tokens, keys or settings. This recipe is byte for byte the
-    # same in every Joyint justfile, keep the copies identical. The environment starts empty and gets a home of its
-    # own; what comes along is named below: the tools a build needs, and
-    # what the run itself was given (JOYINT_*). The invented person is
-    # signed in to the forges with tokens that are none, so a test that
-    # reaches a real forge is refused there and goes red. --no-dotenv: an
-    # .env holds release credentials.
+    # accounts, tokens, keys or settings. The environment starts empty with a
+    # home of its own; what comes along is named below. The invented person has
+    # invalid forge tokens, so a test that reaches a real forge fails.
+    # --no-dotenv: an .env holds release credentials. Byte for byte the same in
+    # every Joyint justfile, keep the copies identical.
     set -euo pipefail
     if [ -n "${JOYINT_CLEAN_ENV:-}" ]; then exec "{{just_executable()}}" --no-dotenv "{{recipe}}"; fi
     home=$(mktemp -d)
@@ -536,9 +522,9 @@ _clean-env recipe:
     printf 'hosts:\n    gitlab.com:\n        user: nobody\n        token: glpat-not-a-token\n' > "$home/.config/glab-cli/config.yml"
     printf 'logins:\n- name: codeberg\n  url: https://codeberg.org\n  user: nobody\n  token: not-a-token\n' > "$home/.config/tea/config.yml"
     cargo="${CARGO_HOME:-$HOME/.cargo}" rustup="${RUSTUP_HOME:-$HOME/.rustup}"
-    # The PATH in its own order, without what lies in the person's home,
-    # except where a tool of the build lies. The shell of this recipe comes
-    # first: Windows has a bash of its own (WSL).
+    # The PATH in its own order, without what lies in the person's home, except
+    # where a tool of the build lies. The shell of this recipe comes first:
+    # Windows has a bash of its own (WSL).
     tools=:
     for tool in cargo cargo-nextest cargo-llvm-cov just node yarn bats python3 nfpm dist winget; do
         tool=$(command -v "$tool") && tools+="$(dirname "$tool"):"

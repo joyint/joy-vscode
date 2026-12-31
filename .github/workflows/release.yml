@@ -1,10 +1,9 @@
 name: Release
 
-# Local-first release (mirrors the joy subproject / ADR-032): `just publish`
-# runs `joy release publish`, which pushes the commits and the vX.Y.Z tag. That
-# tag push triggers this workflow, which builds the VSIX and creates or updates
-# the GitHub release. The VS Code Marketplace and Open VSX are distribute.yml,
-# which only `just distribute` starts.
+# `just publish` runs `joy release publish`, which pushes the commits and the
+# vX.Y.Z tag; the tag push triggers this workflow, which builds the VSIX and
+# creates or updates the GitHub release. Marketplace and Open VSX are
+# distribute.yml, started only by `just distribute`.
 on:
   push:
     tags:

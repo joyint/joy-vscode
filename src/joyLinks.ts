@@ -17,10 +17,10 @@ function shortForm(id: string): string {
 }
 
 /**
- * Find Joy item ids in `text` that resolve to a known item. Both full ids
- * (JVSC-0023-5C) and short references (JVSC-0023) are matched and resolved to
- * the full id; tokens that do not correspond to a loaded item are skipped so we
- * never render a dead link.
+ * Find Joy item ids in `text` that resolve to a known item. Full ids
+ * (JVSC-0023-5C) and short references (JVSC-0023) both resolve to the full
+ * id; tokens matching no loaded item are skipped, so no dead link is
+ * rendered.
  */
 export function findJoyIdMatches(text: string, items: readonly JoyItem[]): JoyIdMatch[] {
   if (items.length === 0) return [];
