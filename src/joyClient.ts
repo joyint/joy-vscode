@@ -17,9 +17,9 @@ export class JoyError extends Error {
 
 /**
  * Parse the JSON payload of a `joy --json` invocation. Tolerates a non-JSON
- * prefix on stdout: on the first invocation after a joy upgrade, joy prints a
- * one-time auto-sync summary before the payload. The payload is the final JSON
- * value on stdout, so we fall back to parsing from its first bracket.
+ * prefix on stdout (the one-time auto-sync summary joy prints on the first
+ * invocation after an upgrade): the payload is the final JSON value, so
+ * parsing falls back to its first bracket.
  */
 export function parseJoyJson<T>(stdout: string): T {
   const text = stdout.trim();
@@ -110,8 +110,8 @@ export class JoyClient {
     const timeout = options.timeoutMs ?? 15_000;
 
     // No cap on what joy prints: `ls --all` carries every item with its
-    // description and comments, and Node's default of 1 MiB cut a large
-    // project off with "stdout maxBuffer length exceeded".
+    // description and comments, and Node's default of 1 MiB fails a large
+    // project with "stdout maxBuffer length exceeded".
     const pending = execFileAsync(executable, [...args], { cwd, timeout, maxBuffer: Infinity });
     if (options.stdin !== undefined) {
       pending.child.stdin?.write(options.stdin);
@@ -151,9 +151,9 @@ export class JoyClient {
 
   /**
    * Like {@link runJson}, but returns the parsed stdout even when joy exits
-   * non-zero, as long as stdout carries a JSON payload. `joy auth status`
-   * exits 1 when unauthenticated yet still prints the status object (with the
-   * member) on stdout, so status queries must not treat that exit as fatal.
+   * non-zero, if stdout carries a JSON payload: `joy auth status` exits 1
+   * when unauthenticated yet prints the status object (with the member), so
+   * status queries must not treat that exit as fatal.
    */
   async runJsonAllowFailure<T = unknown>(
     args: readonly string[],

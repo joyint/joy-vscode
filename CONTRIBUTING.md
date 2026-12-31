@@ -6,7 +6,7 @@ Every change belongs to a Joy item of this project (acronym JVSC): `joy start <I
 
 ## Coding Conventions
 
-**Comments explain function.** A comment says what the code does where the code does not show it, as briefly as possible. History, reasons for decisions, dates, names and Joy item ids do not belong there; `git blame` leads to the item.
+**Comments explain function.** A comment says what the code does where the code does not show it, as briefly as possible. History, reasons for decisions, dates, names and Joy item ids do not belong there; `git blame` leads to the item. `just check` enforces this for ids, names and dates. No Joy item id in text a user sees.
 
 TypeScript, strict mode. ESLint flat config (`eslint.config.mjs`) with `@typescript-eslint`, `.editorconfig` for whitespace.
 

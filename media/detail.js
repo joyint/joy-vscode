@@ -12,7 +12,7 @@
   /**
    * Unsaved edits per item id: { comment, description, editingDescription }.
    * Kept across item switches and external refreshes; also mirrored into
-   * webview state so a hidden/restored view keeps them.
+   * webview state so a hidden or restored view keeps them.
    */
   const drafts = new Map(Object.entries(vscode.getState()?.drafts ?? {}));
 
@@ -84,8 +84,7 @@
     updateFooter(item);
   }
 
-  // The id, then quietly since when and by whom the item exists, as the Joy
-  // app's item head shows it, so nobody scrolls to the footer for it.
+  // The id, then quietly since when and by whom the item exists.
   function renderHead(item, since) {
     const head = el(
       'div',

@@ -185,7 +185,7 @@ button:disabled:hover {
   color: var(--vscode-button-foreground);
 }
 
-/* Item type colors, matching the app's tag palette. */
+/* Match the app's tag palette. */
 .tag {
   background: transparent;
   border: 1px solid currentColor;

@@ -27,7 +27,6 @@ export class BoardPanel {
     return BoardPanel.current;
   }
 
-  /** Refresh the board if it is open; no-op otherwise. */
   static refreshIfOpen(): void {
     void BoardPanel.current?.refresh();
   }

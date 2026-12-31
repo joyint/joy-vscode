@@ -1,11 +1,9 @@
-# Brings a released version to one external channel. Nothing starts this by
-# itself: a release only builds and fills the GitHub release
-# (release.yml), and `just distribute` starts one run per channel that was
-# confirmed, for a version whose build is through. The run's title says
-# version and channel; `just distribute` reads there what was sent already.
-# The extension uploaded is the one on the GitHub release of the version. A
-# prerelease goes to none of these channels, and a missing key fails the
-# run, so what is green was sent.
+# Brings a released version to one external channel. `just distribute` starts
+# one run per confirmed channel for a version whose build is through; a release
+# itself only builds and fills the GitHub release (release.yml). The run's title
+# says version and channel, which `just distribute` reads to see what was sent.
+# The extension uploaded is the one on the GitHub release. A prerelease goes to
+# no channel; a missing key fails the run, so green means sent.
 
 name: Distribute
 run-name: "${{ inputs.tag }}: ${{ inputs.channel }}"
@@ -27,8 +25,8 @@ permissions:
   contents: read
 
 # One run per channel at a time, in the order they were started, so that an
-# older version never ends after a newer one. GitHub keeps one run waiting
-# and drops the one that waited before it, which the newer one overtakes.
+# older version never ends after a newer one. GitHub keeps one run waiting and
+# drops the one that waited before it.
 concurrency:
   group: distribute-${{ inputs.channel }}
   cancel-in-progress: false

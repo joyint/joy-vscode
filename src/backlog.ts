@@ -50,13 +50,12 @@ export function buildBacklogTree(
 }
 
 /**
- * Full sidebar view: milestone group nodes (each holding the root items linked
- * to it, empty milestones included so they remain drop targets) plus a single
- * "No Milestone" group for the unassigned roots. In 'old' order milestones run
- * earliest-first with the unassigned group last; in 'new' order they run
- * latest-first with the unassigned group on top. The unassigned group is only
- * materialised when at least one milestone exists and there is something in it;
- * without milestones the plain item tree is returned.
+ * Full sidebar view: milestone group nodes (with their root items, empty
+ * milestones included as drop targets) plus one "No Milestone" group for
+ * unassigned roots. 'old' order: earliest milestone first, unassigned last;
+ * 'new': latest first, unassigned on top. The unassigned group exists only
+ * when a milestone exists and it is non-empty; without milestones the plain
+ * item tree is returned.
  */
 export function buildBacklogView(
   items: readonly JoyItem[],
@@ -106,11 +105,11 @@ export type DropAction =
   | { kind: 'unlink'; id: string };
 
 /**
- * Decide what a drop means. Dropping on an item re-parents, dropping on a
- * milestone links, dropping on the "No Milestone" group unlinks the milestone,
- * dropping on the empty view area clears the parent. No-op moves (onto self,
- * onto the current parent, onto a descendant, onto the already-linked
- * milestone, unlinking an already-unassigned item) are rejected.
+ * Decide what a drop means: on an item re-parents, on a milestone links, on
+ * the "No Milestone" group unlinks the milestone, on the empty view area
+ * clears the parent. No-op moves (onto self, the current parent, a
+ * descendant, the already-linked milestone; unlinking an unassigned item)
+ * are rejected.
  */
 export function planDrop(
   draggedIds: readonly string[],

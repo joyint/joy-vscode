@@ -48,9 +48,7 @@ body {
   opacity: 0.7;
 }
 
-/* Since when and by whom: quiet beside the id and set apart from it, in
-   the panel's font, smaller and in a faint description ink, one line cut
-   with an ellipsis where the panel runs out of room. */
+/* One line, cut with an ellipsis where the panel runs out of room. */
 .item-since {
   flex: 1 1 auto;
   min-width: 0;
@@ -205,7 +203,7 @@ textarea {
   padding-top: 12px;
 }
 
-/* Holo accent, gradient tokens taken from the app (theme.css). */
+/* The gradient tokens match the app's theme.css. */
 :root {
   --accent-gradient: linear-gradient(
     115deg,
