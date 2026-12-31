@@ -18,7 +18,7 @@ function shortForm(id: string): string {
 
 /**
  * Find Joy item ids in `text` that resolve to a known item. Full ids
- * (JVSC-0023-5C) and short references (JVSC-0023) both resolve to the full
+ * (CB-0023-5C) and short references (CB-0023) both resolve to the full
  * id; tokens matching no loaded item are skipped, so no dead link is
  * rendered.
  */
